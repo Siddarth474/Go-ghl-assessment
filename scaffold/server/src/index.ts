@@ -1,6 +1,7 @@
 import express from 'express';
 import { createServer } from 'node:http';
 import { config } from './config.js';
+import { closeMongo, connectMongo } from './db.js';
 
 const app = express();
 
@@ -12,6 +13,23 @@ app.get('/healthz', (_req, res) => {
 
 // A plain http server, so you can attach WebSockets to it.
 const server = createServer(app);
-server.listen(config.port, () => {
-  console.log(`server on http://localhost:${config.port}`);
+
+async function start(): Promise<void> {
+  await connectMongo();
+  server.listen(config.port, () => {
+    console.log(`server on http://localhost:${config.port}`);
+  });
+}
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    server.close(() => {
+      void closeMongo().finally(() => process.exit(0));
+    });
+  });
+}
+
+start().catch((err) => {
+  console.error('failed to start server', err);
+  process.exit(1);
 });
