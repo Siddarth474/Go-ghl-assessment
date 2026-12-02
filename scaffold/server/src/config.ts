@@ -7,8 +7,8 @@ try {
 }
 
 const env = (name: string, fallback: string) => process.env[name] ?? fallback;
-
 export const config = {
+
   port: Number(env('PORT', '4000')),
   webOrigin: env('WEB_ORIGIN', 'http://localhost:5173'),
   graderToken: env('GRADER_TOKEN', 'grader-dev-token'),
